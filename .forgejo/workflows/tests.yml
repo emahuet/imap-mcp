@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    runs-on: docker
+    # Node is needed by the JS actions (checkout).
+    container: nikolaik/python-nodejs:python3.12-nodejs22-slim
+    steps:
+      # The slim image has no git: checkout would fall back to a plain
+      # download, and the leak check and repo tests need git ls-files.
+      - name: Install git
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install --no-cache-dir -r requirements.txt
+      - name: Leak check
+        env:
+          PUBLIC_CHECK_TERMS: ${{ secrets.PUBLIC_CHECK_TERMS }}
+        run: python scripts/check_public.py
+      - name: Tests
+        run: python -m unittest discover -s tests

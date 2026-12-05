@@ -1,0 +1,10 @@
+config.yaml
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+.mcp.json
+.public-terms
